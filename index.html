@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Il Segreto di Minerva</title>
+<style>
+  html, body { margin: 0; padding: 0; }
+  * { box-sizing: border-box; }
+</style>
+</head>
+<body>
+
+<div id="pavia-hunt-root"></div>
+
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ---------- Line-icon system ---------- */
+const Icon = {
+  compass: (p) => (
+    <svg viewBox="0 0 24 24" width={p.size||20} height={p.size||20} fill="none" stroke={p.color||"currentColor"} strokeWidth="1.6">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M15 9l-2 6-4-2 2-6 4 2z" />
+    </svg>
+  ),
+  search: (p) => (
+    <svg viewBox="0 0 24 24" width={p.size||20} height={p.size||20} fill="none" stroke={p.color||"currentColor"} strokeWidth="1.6">
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="M20 20l-5-5" strokeLinecap="round" />
+    </svg>
+  ),
+  chest: (p) => (
+    <svg viewBox="0 0 24 24" width={p.size||20} height={p.size||20} fill="none" stroke={p.color||"currentColor"} strokeWidth="1.6">
+      <rect x="3" y="10" width="18" height="10" rx="1.5" />
+      <path d="M3 10 Q12 4 21 10" />
+      <path d="M10 14h4" strokeLinecap="round" />
+    </svg>
+  ),
+  people: (p) => (
+    <svg viewBox="0 0 24 24" width={p.size||20} height={p.size||20} fill="none" stroke={p.color||"currentColor"} strokeWidth="1.6">
+      <circle cx="8" cy="9" r="3" />
+      <circle cx="17" cy="10" r="2.4" />
+      <path d="M2.5 20c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6" />
+      <path d="M14.5 20c0-2.6 1.7-4.8 4-5.4" />
+    </svg>
+  ),
+  pin: (p) => (
+    <svg viewBox="0 0 24 24" width={p.size||20} height={p.size||20} fill="none" stroke={p.color||"currentColor"} strokeWidth="1.6">
+      <path d="M12 21s7-7.2 7-12a7 7 0 10-14 0c0 4.8 7 12 7 12z" />
+      <circle cx="12" cy="9" r="2.4" />
+    </svg>
+  ),
+  book: (p) => (
+    <svg viewBox="0 0 24 24" width={p.size||20} height={p.size||20} fill="none" stroke={p.color||"currentColor"} strokeWidth="1.6">
+      <path d="M4 5.5C4 4.7 4.7 4 5.5 4H12v16H5.5A1.5 1.5 0 014 18.5v-13z" />
+      <path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H12v16h6.5a1.5 1.5 0 001.5-1.5v-13z" />
+    </svg>
+  ),
+  camera: (p) => (
+    <svg viewBox="0 0 24 24" width={p.size||20} height={p.size||20} fill="none" stroke={p.color||"currentColor"} strokeWidth="1.6">
+      <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z" />
+      <circle cx="12" cy="13.5" r="3.4" />
+    </svg>
+  ),
+  lock: (p) => (
+    <svg viewBox="0 0 24 24" width={p.size||20} height={p.size||20} fill="none" stroke={p.color||"currentColor"} strokeWidth="1.6">
+      <rect x="5" y="11" width="14" height="9" rx="1.5" />
+      <path d="M8 11V7a4 4 0 118 0v4" />
+    </svg>
+  ),
+  check: (p) => (
+    <svg viewBox="0 0 24 24" width={p.size||20} height={p.size||20} fill="none" stroke={p.color||"currentColor"} strokeWidth="2">
+      <path d="M5 12.5l4.5 4.5L19 7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  eye: (p) => (
+    <svg viewBox="0 0 24 24" width={p.size||20} height={p.size||20} fill="none" stroke={p.color||"currentColor"} strokeWidth="1.6">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  ),
+  star: (p) => (
+    <svg viewBox="0 0 24 24" width={p.size||20} height={p.size||20} fill="none" stroke={p.color||"currentColor"} strokeWidth="1.6">
+      <path d="M12 3l2.6 5.9 6.4.6-4.8 4.3 1.4 6.3L12 16.9 6.4 20.1l1.4-6.3-4.8-4.3 6.4-.6L12 3z" strokeLinejoin="round" />
+    </svg>
+  ),
+};
+
+function WaxSeal({ size = 44 }) {
+  return (
+    <svg viewBox="0 0 44 44" width={size} height={size}>
+      <circle cx="22" cy="22" r="20" fill="#8B3A2F" />
+      <circle cx="22" cy="22" r="20" fill="none" stroke="#6E2A22" strokeWidth="1" />
+      <path d="M22 12v20M14 16l16 12M30 16L14 28" stroke="#D9BFA0" strokeWidth="1.6" strokeLinecap="round" opacity="0.85" />
+      <circle cx="22" cy="22" r="20" fill="none" stroke="#D9BFA0" strokeWidth="1" opacity="0.4" />
+    </svg>
+  );
+}
+
+/* ---------- Landmark data ---------- */
+const STOPS = [
+  {
+    id: "minerva",
+    name: "Statua della Minerva",
+    stopTitle: "The Guardian of Wisdom",
+    minervaSpeaks: "Welcome, young explorer. I have watched over this city for many years, but long before I stood here, another guardian protected this very place. Countless travellers once entered Pavia through these gates, carrying stories from every corner of Europe. Today, it is your turn to begin a journey.",
+    riddle: [
+      "Long before traffic lights and buses crossed this busy crossroads, travellers entered the city through a great gate that has now disappeared.",
+      "Today, another guardian stands in its place.",
+      "Her face and hands shine like metal, while the rest of her body is carved from a stone once reserved for Roman emperors.",
+      "She does not carry a sword because her greatest weapon is wisdom.",
+      "Who is she?",
+    ],
+    hints: [
+      "Look for someone who has been watching over this entrance to the city for many decades.",
+      "She is one of the most important goddesses of Ancient Rome.",
+      "Her square shares her name.",
+    ],
+    fieldNotes: [
+      "The Statua della Minerva was designed by the renowned Italian sculptor Francesco Messina and unveiled in 1939. Standing approximately eight metres tall, the statue combines bronze for the head and arms with a body carved from porphyry, a rare reddish-purple stone that, during the Roman Empire, was reserved almost exclusively for emperors and imperial monuments.",
+      "The monument stands near the site once occupied by Porta Cavour, one of Pavia's historic city gates, marking an important entrance into the medieval city.",
+    ],
+    didYouKnow: [
+      "The word \"museum\" comes from the Greek Mouseion, meaning \"the place of the Muses.\" Minerva, the Roman goddess of wisdom, became one of the great protectors of learning, science, and the arts throughout Roman history.",
+    ],
+    lookCarefully: [
+      "Walk around the statue.",
+      "Notice how Minerva looks calmly ahead instead of down at the people passing beneath her.",
+      "Her expression is thoughtful rather than fierce, reminding visitors that wisdom often solves problems better than strength.",
+      "Can you spot the contrast between the smooth bronze and the rougher surface of the porphyry?",
+    ],
+    observation: [
+      "How many roads meet at Piazza della Minerva?",
+      "Which direction do you think the ancient gate once faced?",
+      "📷 Take a photo with Minerva before continuing.",
+    ],
+    nextMessage: "Wisdom begins every journey, but every city also has a heart. Follow the ancient road east until you reach the place where Romans traded, debated, celebrated, and governed nearly two thousand years ago. Even today, it remains the centre of Pavia.",
+  },
+  {
+    id: "vittoria",
+    name: "Piazza della Vittoria",
+    stopTitle: "The Heart of Ancient Ticinum",
+    minervaSpeaks: "Every great Roman city had a heart. Here, merchants sold their goods, judges settled disputes, travellers exchanged news, and children played beneath the same sky you see today. Although centuries have passed, the city's heartbeat has never truly moved.",
+    riddle: [
+      "Before churches, towers, and cafés filled this square, another city already stood here.",
+      "Two straight Roman streets crossed at this very place, creating the centre of ancient Ticinum.",
+      "People still gather here every day, although few realise they are standing above nearly two thousand years of history.",
+      "Where are you?",
+    ],
+    hints: [
+      "You're looking for Pavia's largest public square.",
+      "Many locals still affectionately call it Piazza Grande.",
+      "Its official name commemorates an important victory.",
+    ],
+    fieldNotes: [
+      "Piazza della Vittoria occupies the site of the Roman forum of ancient Ticinum, where the city's principal north–south (cardo) and east–west (decumanus) streets intersected.",
+      "For centuries it has remained Pavia's civic and commercial centre. Until 1958, the square hosted the city's bustling open-air market. Today, that market continues beneath the square in the underground Mercato Ipogeo, preserving its commercial tradition while freeing the surface for public gatherings and events.",
+    ],
+    didYouKnow: [
+      "Roman engineers planned many cities using a grid pattern. Even after almost two thousand years, parts of Pavia's historic street network still follow the layout established during the Roman period.",
+    ],
+    lookCarefully: [
+      "Stand in the middle of the square and slowly turn in a full circle.",
+      "Notice how streets seem to radiate toward this space from every direction.",
+      "Imagine Roman merchants, medieval pilgrims, university students, and today's visitors all sharing this same meeting place across twenty centuries.",
+      "Can you spot the historic Broletto, once the seat of the city's medieval government?",
+    ],
+    observation: [
+      "Count how many different cafés surround the square.",
+      "How many arcades can you see?",
+      "📷 Take your photo where the Roman forum once stood.",
+    ],
+    nextMessage: "Trade brings people together, but great cities also build places to shelter commerce from rain and winter. Just a few steps away, an elegant dome of glass and iron still welcomes visitors exactly as it did in the nineteenth century.",
+  },
+  {
+    id: "cupola",
+    name: "Cupola Arnaboldi",
+    stopTitle: "The Glass Crown of the Merchants",
+    minervaSpeaks: "Cities are more than castles and churches. They are places where people meet, trade, invent, and dream. As Pavia grew into the modern age, its merchants wanted a market worthy of a prosperous city—one filled with light instead of shadows. Their answer still rises above you today.",
+    riddle: [
+      "Unlike the domes of kings and cathedrals, this one was never built for prayer.",
+      "Instead, sunlight pours through hundreds of glass panes onto a place where merchants once displayed fabrics, spices, tools, and food from across Lombardy.",
+      "Its elegant iron skeleton supports a great octagonal crown that has watched over shoppers for more than 140 years.",
+      "What building have you found?",
+    ],
+    hints: [
+      "Look for a dome that isn't made of stone.",
+      "It was commissioned by a mayor of Pavia whose family name is still remembered today.",
+      "Its name begins with Arnaboldi.",
+    ],
+    fieldNotes: [
+      "The Cupola Arnaboldi was commissioned by Count Bernardo Arnaboldi Gazzaniga, then Mayor of Pavia, and constructed between 1880 and 1882. Designed as an elegant covered commercial gallery, it introduced one of Italy's finest examples of nineteenth-century iron-and-glass architecture outside Milan.",
+      "The octagonal dome rises approximately 32.5 metres above the market hall, flooding the interior with natural light. Inspired by Europe's great covered shopping arcades, it symbolised Pavia's confidence as a growing modern city while preserving its role as an important commercial centre.",
+      "Today, the Cupola remains one of Pavia's most distinctive architectural landmarks, hosting cafés, shops, exhibitions, and cultural events.",
+    ],
+    didYouKnow: [
+      "When the Cupola opened in 1882, buildings made of iron and glass were considered cutting-edge technology. Across Europe, architects were beginning to use these new materials to create bright, airy public spaces that would have been impossible to build with stone alone.",
+      "The Cupola Arnaboldi belongs to the same architectural family as Milan's famous Galleria Vittorio Emanuele II, although on a more intimate scale.",
+    ],
+    lookCarefully: [
+      "Stand directly beneath the centre of the dome.",
+      "Look upward.",
+      "Notice how the iron ribs spread outward like the branches of a giant tree, supporting hundreds of glass panels without any central column.",
+      "Can you see why nineteenth-century visitors would have been amazed by this engineering?",
+      "Now walk slowly around the octagonal hall. How many entrances can you find?",
+    ],
+    observation: [
+      "Find the exact centre beneath the dome.",
+      "Walk around the entire octagon.",
+      "Count how many passageways lead into the hall.",
+      "📷 Take your photo standing beneath the highest point of the glass roof.",
+    ],
+    nextMessage: "Merchants filled this hall with goods, but another dome nearby was built for something far greater than trade. It took almost four centuries to complete, challenged generations of architects, and still dominates Pavia's skyline. Leave the glass behind and seek the city's greatest crown of stone.",
+  },
+  {
+    id: "duomo",
+    name: "Duomo di Pavia",
+    stopTitle: "The Stone Crown of Pavia",
+    minervaSpeaks: "Stone teaches patience. Some dreams cannot be completed in a single lifetime. The magnificent building before you was imagined by one generation, begun by another, and finally completed centuries later. Thousands of hands worked so that you could stand here today.",
+    riddle: [
+      "Unlike the bright glass dome you have just left behind, this giant wears a crown of stone.",
+      "It rises high above the rooftops, visible from almost every corner of the historic city.",
+      "Its builders spent nearly four centuries turning an ambitious dream into reality.",
+      "Step inside and you'll discover one of Italy's largest masonry domes.",
+      "What building stands before you?",
+    ],
+    hints: [
+      "Look for the largest church in Pavia.",
+      "Its enormous dome dominates the city's skyline.",
+      "It is Pavia's cathedral.",
+    ],
+    fieldNotes: [
+      "Construction of the Duomo di Pavia began in 1488, replacing the earlier medieval cathedral. The project brought together some of the greatest architectural minds of the Renaissance, including ideas associated with Donato Bramante, whose influence helped shape the design.",
+      "Like many great European cathedrals, construction progressed slowly over several centuries as designs evolved and funding changed. The dome itself was completed in 1885 — and partially collapsed that same year — while the cathedral's transept arms weren't finished until the 1930s, over four centuries after the first stone was laid.",
+      "Its great masonry dome rises approximately 97 metres, ranking among the tallest masonry domes in Italy — after St Peter's Basilica, the Pantheon, and Florence's cathedral — and remains an unmistakable landmark of Pavia.",
+    ],
+    didYouKnow: [
+      "The dome weighs roughly 20,000 tonnes, yet it stands without steel beams holding it together. Instead, its immense weight is carefully channelled through thick walls and powerful supporting pillars—a remarkable achievement of Renaissance and nineteenth-century engineering.",
+    ],
+    lookCarefully: [
+      "Stand beneath the centre of the dome.",
+      "Look upward without moving.",
+      "Notice how your eyes are naturally drawn toward the circular opening at the very top.",
+      "Now whisper a few words. Listen carefully. The enormous volume of the cathedral changes the way sound travels, reminding us just how vast this space truly is.",
+      "Next, look at the marble columns supporting the dome. Can you imagine the tremendous weight they carry every single day?",
+    ],
+    observation: [
+      "🏛 Count how many large entrance doors the cathedral has.",
+      "👀 Find the lantern at the very top of the dome.",
+      "📷 Take your photo from a place where both the dome and the façade are visible together.",
+    ],
+    nextMessage: "Kings once needed more than crowns—they also needed a sacred place where their authority would be recognised. Nearby stands a church older than this cathedral, where rulers of medieval Italy came to be crowned beneath walls carved with creatures both real and imagined.",
+  },
+  {
+    id: "sanmichele",
+    name: "San Michele Maggiore",
+    stopTitle: "The Church of Kings",
+    minervaSpeaks: "Long before this city welcomed university students, pilgrims and travellers, kings arrived here with very different hopes. Some sought power. Others sought legitimacy. Within these ancient walls, history itself was crowned.",
+    riddle: [
+      "Before magnificent cathedrals filled Renaissance skylines, another church already stood proudly in Pavia.",
+      "Its warm sandstone façade has watched over the city for more than nine centuries.",
+      "Look closely and you'll discover strange creatures, brave warriors, twisting vines, and mythical beasts carved into the stone.",
+      "Several Kings of Italy were crowned inside.",
+      "Which church is this?",
+    ],
+    hints: [
+      "It is one of Lombardy's greatest Romanesque churches.",
+      "Its name honours the Archangel Michael.",
+      "You're looking for San Michele Maggiore.",
+    ],
+    fieldNotes: [
+      "San Michele Maggiore is widely regarded as one of the masterpieces of Lombard Romanesque architecture. The present church was largely built during the eleventh and twelfth centuries using distinctive golden sandstone that gives the façade its warm colour.",
+      "The church played a central role in medieval Italy. Several Kings of Italy, including Frederick Barbarossa in 1155, were crowned here before continuing their journeys toward imperial authority.",
+      "Its richly sculpted exterior reflects medieval beliefs, biblical stories, and symbolic animals, transforming the church into a giant stone book that could be \"read\" even by people who could not read written words.",
+    ],
+    didYouKnow: [
+      "During the Middle Ages, very few people could read. Churches became enormous picture books. Every carving, animal, monster, and saint helped teach stories, moral lessons, and religious beliefs to visitors.",
+    ],
+    lookCarefully: [
+      "Walk slowly around the front façade.",
+      "Can you find: a lion? a griffin? twisting leaves? warriors?",
+      "Many visitors walk past without noticing the incredible number of sculptures covering the church. Every stone tells part of a story.",
+    ],
+    observation: [
+      "🔍 Find three different animals carved into the façade.",
+      "👣 Walk around both sides of the church.",
+      "📷 Take your photo beneath the main entrance portal.",
+    ],
+    nextMessage: "Kings ruled kingdoms, but great discoveries change the whole world. Leave the age of crowns behind and enter a place devoted not to power, but to knowledge. There you will meet a professor whose invention still powers almost everything around you today.",
+  },
+  {
+    id: "volta",
+    name: "Statua di Alessandro Volta",
+    stopTitle: "The Professor Who Captured Lightning",
+    minervaSpeaks: "Wisdom wears many faces. Some build churches. Others write books. A few change the world forever with a single idea. One quiet professor from Pavia discovered how to tame electricity itself.",
+    riddle: [
+      "He wasn't a king.",
+      "He wasn't an architect.",
+      "He wasn't a soldier.",
+      "Instead, he spent his days asking questions about something nobody could even see.",
+      "His greatest invention was made from simple discs of metal stacked one upon another, becoming the world's first battery.",
+      "Today, every time you measure electricity, you unknowingly speak his name.",
+      "Who is he?",
+    ],
+    hints: [
+      "He taught physics at the University of Pavia.",
+      "The unit used to measure electrical potential is named after him.",
+      "His surname is Volta.",
+    ],
+    fieldNotes: [
+      "Alessandro Volta (1745–1827) was one of history's greatest physicists and was called to the chair of Experimental Physics at the University of Pavia in 1778, a position he held until 1804.",
+      "In 1800, he invented the voltaic pile, the world's first continuous electrical battery. Unlike earlier experiments with static electricity, Volta's invention produced a steady electrical current, opening the door to modern electrical science and technology.",
+      "The bronze statue standing in the university courtyard was created by sculptor Antonio Tantardini and unveiled in 1878, one hundred years after Volta accepted his professorship in Pavia.",
+    ],
+    didYouKnow: [
+      "The electrical unit called the volt (V) is named in Alessandro Volta's honour. Every time you charge a phone, turn on a light, or use a computer, you're relying on discoveries that began with Volta's pioneering work.",
+    ],
+    lookCarefully: [
+      "Look at what Volta is holding. It isn't a book. It isn't a scroll. It is a model of the voltaic pile, made by stacking alternating discs of zinc and copper separated by pieces of cloth soaked in saltwater. This surprisingly simple invention changed the world.",
+      "Now look at his face. He isn't celebrating. He appears calm and thoughtful—exactly how many scientists hope to approach discovery.",
+    ],
+    observation: [
+      "🔍 Find the stack of metal discs in the statue.",
+      "🏛 Look around the university courtyard. Imagine thousands of students who have passed this same place over the past two centuries.",
+      "📷 Take your photo standing beside one of history's greatest inventors.",
+    ],
+    nextMessage: "Knowledge fills minds, but rulers also needed magnificent homes worthy of their power. Continue your journey toward the great brick residence built by the Visconti family—a place of gardens, libraries, poets, and dukes, where one of Italy's greatest humanists once cared for priceless manuscripts.",
+  },
+  {
+    id: "castello",
+    name: "Castello Visconteo",
+    stopTitle: "The Duke's Palace",
+    minervaSpeaks: "Not every castle was built to wage war. Some were built to celebrate beauty, learning, and power. Behind these red brick walls, dukes welcomed poets, scholars, musicians, and ambassadors. Here, ideas were treasured as much as jewels.",
+    riddle: [
+      "Its tall towers may look ready for battle, yet this castle was never meant to be a mighty fortress.",
+      "Instead, it became an elegant residence where one of Italy's greatest poets once cared for a remarkable library.",
+      "Beyond its walls stretched gardens, orchards, and hunting grounds used by the powerful Visconti family.",
+      "What place have you found?",
+    ],
+    hints: [
+      "Look for a large square castle built from red brick.",
+      "It was commissioned by Galeazzo II Visconti in the fourteenth century.",
+      "You're looking for the Castello Visconteo.",
+    ],
+    fieldNotes: [
+      "The Castello Visconteo was built between 1360 and 1365 by Galeazzo II Visconti, ruler of Pavia and Milan. Although its appearance resembles a military fortress, it was conceived primarily as an elegant ducal residence, reflecting the prestige and cultural ambitions of the Visconti court.",
+      "One of its most distinguished guests was the celebrated poet Francesco Petrarch, who helped care for the castle's remarkable library of around one thousand manuscripts—one of the finest collections in Europe during the fourteenth century.",
+      "Today the castle houses the Civic Museums of Pavia, preserving archaeological finds, medieval sculptures, Renaissance paintings, and centuries of local history.",
+    ],
+    didYouKnow: [
+      "The vast Parco Visconteo once extended from the castle all the way to the Certosa di Pavia, creating one of Europe's largest enclosed ducal parks. It contained forests, orchards, lakes, farms, and hunting grounds spread across many kilometres.",
+    ],
+    lookCarefully: [
+      "Stand in front of the castle. Notice how perfectly symmetrical the building is. Count the corner towers.",
+      "Imagine colourful banners flying from the battlements while horses entered through the great gateway.",
+      "Now look closely at the brickwork. Can you see how the warm red bricks give the castle an appearance very different from the pale stone churches you've already visited?",
+    ],
+    observation: [
+      "🏰 Count the four corner towers.",
+      "🌳 Walk through the courtyard.",
+      "🔍 Look for the elegant Gothic windows.",
+      "📷 Take your photo with the castle and at least one tower behind you.",
+    ],
+    nextMessage: "Castles belonged to rulers, but the families of medieval Pavia competed in another way. They built upward instead of outward, each hoping to prove their wealth and influence by reaching higher than their neighbours. Their competition still shapes the city's skyline today.",
+  },
+  {
+    id: "torri",
+    name: "Torri Medievali",
+    stopTitle: "The City That Reached for the Sky",
+    minervaSpeaks: "Have you ever wondered why cities build skyscrapers? Medieval Pavia had its own version. Wealthy families competed to build ever taller towers—not for offices, but for pride, prestige, and protection.",
+    riddle: [
+      "Long before glass skyscrapers transformed modern cities, Pavia had towers reaching proudly above every rooftop.",
+      "Some belonged to noble families. Some stood beside palaces. Some watched over narrow medieval streets.",
+      "Although many disappeared over the centuries, enough remain to remind us why Pavia earned a famous nickname.",
+      "What are you looking for?",
+    ],
+    hints: [
+      "Look near the University of Pavia.",
+      "Several tall brick structures stand close together.",
+      "They are the Torri Medievali.",
+    ],
+    fieldNotes: [
+      "Between the eleventh and thirteenth centuries, noble families built approximately sixty-five towers throughout Pavia. These towers symbolised wealth, prestige, and family influence while also providing security during periods of conflict.",
+      "Although the city became known as \"the City of a Hundred Towers,\" historians estimate that the actual number was closer to sixty-five. Around twenty towers survive today, making Pavia one of the best places in Italy to experience this distinctive feature of medieval urban life.",
+      "Together, they created one of Europe's most remarkable medieval skylines.",
+    ],
+    didYouKnow: [
+      "Unlike modern skyscrapers, medieval towers were usually private homes. The higher a family's tower rose, the greater their prestige. In some cities, local governments eventually introduced rules limiting tower heights because the competition had become so extreme.",
+    ],
+    lookCarefully: [
+      "Stand where several towers can be seen together. Although they appear similar, notice that each tower has its own proportions, windows, and brick patterns.",
+      "Imagine climbing one of them. How many stairs do you think it would take to reach the top?",
+      "Now compare their height to the modern buildings nearby. After almost a thousand years, they still dominate the skyline.",
+    ],
+    observation: [
+      "🏛 Count how many medieval towers you can see.",
+      "👀 Which tower appears tallest?",
+      "📷 Take your photo with as many towers as possible in the background.",
+    ],
+    nextMessage: "Stone preserves history, but living things preserve time in another way. Some of the city's oldest residents have neither walls nor roofs—they grow quietly beneath the open sky. Your next destination has been nurturing science and nature for more than two hundred and fifty years.",
+  },
+  {
+    id: "orto",
+    name: "Orto Botanico",
+    stopTitle: "The Living Museum",
+    minervaSpeaks: "Books preserve knowledge. Gardens preserve life. Within these peaceful paths grows a collection gathered not for beauty alone, but to help students understand the natural world. Every tree here has a story to tell.",
+    riddle: [
+      "Unlike the monuments you've visited so far, this place is always changing.",
+      "Its oldest resident arrived here before Napoleon ruled Europe.",
+      "Its youngest plants may have been planted only weeks ago.",
+      "One extraordinary tree has watched generations of students walk beneath its branches since the eighteenth century.",
+      "Where are you?",
+    ],
+    hints: [
+      "It belongs to the University of Pavia.",
+      "You're looking for a scientific garden rather than a park.",
+      "It is the Orto Botanico.",
+    ],
+    fieldNotes: [
+      "Founded in 1773, the Botanical Garden of the University of Pavia was established to support the teaching of medicine, pharmacy, and natural sciences.",
+      "Its most celebrated resident is a magnificent Ginkgo biloba planted in 1778, making it one of the oldest surviving ginkgo trees in Europe. Remarkably, this tree began growing in Pavia during the very same year Alessandro Volta became professor at the university.",
+      "Today the garden continues its scientific mission while also serving as a peaceful green space where visitors can discover plants from around the world.",
+    ],
+    didYouKnow: [
+      "The Ginkgo biloba is often called a \"living fossil.\" Its ancestors already existed when dinosaurs roamed the Earth more than 200 million years ago. Because of its incredible resilience, the ginkgo has become a symbol of hope, longevity, and endurance.",
+    ],
+    lookCarefully: [
+      "Find the ancient ginkgo tree. Look at its unusual fan-shaped leaves. Unlike the leaves of most trees, they have no central vein.",
+      "Now place your hand gently against its trunk. Imagine how many generations of students, scientists, professors, and visitors have stood exactly where you are now.",
+      "This tree has quietly witnessed over two centuries of Pavia's history.",
+    ],
+    observation: [
+      "🌳 Find the oldest ginkgo tree.",
+      "🍃 Collect (without picking) a fallen leaf if one is on the ground.",
+      "🔍 Can you spot plants from different parts of the world?",
+      "📷 Take your photo beneath the branches of the famous ginkgo.",
+    ],
+    nextMessage: "Every journey eventually reaches water. For centuries, merchants, pilgrims, fishermen, and washerwomen crossed the River Ticino using one of Italy's most beloved bridges. Follow the river, and you'll discover the gateway that has connected Pavia's two shores for generations.",
+  },
+  {
+    id: "ponte",
+    name: "Ponte Coperto",
+    stopTitle: "The Bridge That Refused to Disappear",
+    minervaSpeaks: "Every city has a symbol. Some choose a palace. Others a cathedral. Pavia chose a bridge. For centuries it welcomed pilgrims, merchants, scholars, and fishermen. Even when war destroyed it, the people of Pavia could not imagine their city without it. So they built it again.",
+    riddle: [
+      "Before you stretches a bridge unlike almost any other in Italy.",
+      "Its arches hide beneath a long wooden roof.",
+      "Halfway across, a small chapel quietly watches over everyone who passes.",
+      "Although the bridge you see today is not medieval, it faithfully preserves the memory of one that stood here for nearly six hundred years.",
+      "What bridge have you found?",
+    ],
+    hints: [
+      "Look for the bridge crossing the River Ticino.",
+      "It connects the historic centre with Borgo Ticino.",
+      "It is called the Ponte Coperto.",
+    ],
+    fieldNotes: [
+      "The present Ponte Coperto was reconstructed between 1949 and 1951, following the destruction of the medieval bridge during the Second World War.",
+      "The original covered bridge, completed in 1354, replaced earlier crossings that had linked the two banks of the Ticino since Roman times. The rebuilt bridge follows the spirit of its medieval predecessor while incorporating modern engineering.",
+      "Its five arches, wooden roof, and central chapel have made it one of the most recognisable landmarks in Lombardy and a lasting symbol of the resilience of the people of Pavia.",
+    ],
+    didYouKnow: [
+      "If you look carefully, the modern bridge is slightly offset from the exact position of the medieval one. This small change improved engineering while preserving the bridge's historic appearance.",
+    ],
+    lookCarefully: [
+      "Walk slowly across the bridge. Listen to the sound of your footsteps on the wooden floor.",
+      "Halfway across, stop at the chapel dedicated to Saint John Nepomuk, the patron saint traditionally associated with bridges and protection from floods.",
+      "Now look upstream. Imagine medieval merchants arriving by boat while pilgrims crossed the bridge on foot toward the city gates.",
+      "Finally, admire the reflection of the bridge in the River Ticino—it has inspired painters, photographers, and writers for generations.",
+    ],
+    observation: [
+      "🌉 Count the five arches.",
+      "⛪ Find the chapel in the middle.",
+      "🌊 Look through the windows and observe the flow of the Ticino.",
+      "📷 Take your photo halfway across the bridge.",
+    ],
+    nextMessage: "Not every hero wore armour or ruled a kingdom. Along this river, generations of women performed work that kept families healthy and clothed. Their strength was quiet, but no less important. One bronze figure remembers them all.",
+  },
+  {
+    id: "lavandaia",
+    name: "Monumento alla Lavandaia",
+    stopTitle: "The Women of the Ticino",
+    minervaSpeaks: "History often remembers kings, generals, and inventors. Yet cities are truly built by ordinary people whose names are rarely written in books. This monument honours those whose hard work kept everyday life moving.",
+    riddle: [
+      "She holds neither crown nor sword.",
+      "She never ruled a kingdom.",
+      "Day after day she knelt beside the river, washing clothes by hand in cold water.",
+      "Today she remains forever beside the Ticino, reminding us that even ordinary work can become extraordinary history.",
+      "Who is she?",
+    ],
+    hints: [
+      "Look close to the covered bridge.",
+      "She is made of bronze and kneels beside the river.",
+      "She is the Monumento alla Lavandaia.",
+    ],
+    fieldNotes: [
+      "The Monumento alla Lavandaia honours the washerwomen who worked along the banks of the River Ticino for centuries.",
+      "Before washing machines existed, laundering clothes demanded tremendous physical effort. Women carried heavy baskets, scrubbed garments by hand against wooden boards, rinsed them in the river, and left them to dry in the open air.",
+      "The monument celebrates a profession that was once essential to everyday life in Pavia and preserves the memory of countless women whose contributions often went unnoticed.",
+    ],
+    didYouKnow: [
+      "Until the twentieth century, public wash places were important social spaces. While working, women exchanged news, shared advice, sang together, and strengthened the bonds of their communities.",
+    ],
+    lookCarefully: [
+      "Notice the washerwoman's posture. Her bent back and strong arms tell the story of physically demanding work performed every day, regardless of the weather.",
+      "Look at the water beside her. Imagine the riverbank filled with dozens of women washing clothes while children played nearby and boats drifted past.",
+      "Sometimes the smallest monuments tell the biggest stories.",
+    ],
+    observation: [
+      "🌊 Find the wooden washing board.",
+      "👀 Observe the river from her perspective.",
+      "📷 Sit or kneel nearby and recreate the washerwoman's pose for your photograph.",
+    ],
+    nextMessage: "You have discovered kings, scientists, merchants, castles, and bridges. One final treasure remains—not made of gold or marble, but of paint. Hidden inside an ancient church is a picture that lets you travel back five hundred years and see Pavia exactly as it once was.",
+  },
+  {
+    id: "santeodoro",
+    name: "Chiesa di San Teodoro",
+    stopTitle: "Pavia's Oldest Photograph",
+    minervaSpeaks: "Every explorer wishes to travel through time. Although I cannot send you into the past, I can show you something almost as wonderful. Behind these walls hangs a painting that captured Pavia exactly as its people knew it five centuries ago.",
+    riddle: [
+      "There are no cameras. There are no drones. There are no aeroplanes.",
+      "Yet someone managed to show the entire city from above more than five hundred years ago.",
+      "Inside a quiet church beside the river hangs one of Pavia's greatest treasures—a giant painted view that reveals towers, churches, streets, walls, and bridges long before photography existed.",
+      "Where have you arrived?",
+    ],
+    hints: [
+      "Look for a church near the Ticino.",
+      "It is dedicated to Saint Theodore.",
+      "You are looking for the Church of San Teodoro.",
+    ],
+    fieldNotes: [
+      "Inside the Church of San Teodoro is one of Pavia's most celebrated works of art: the panoramic fresco painted by Bernardino Lanzani in 1522.",
+      "Created shortly after the dramatic events surrounding the siege of Pavia, the fresco presents an extraordinary bird's-eye view of the city as it appeared in the early sixteenth century. It depicts churches, towers, streets, fortifications, and the medieval covered bridge with remarkable attention to detail.",
+      "For historians, architects, and archaeologists, the painting is an invaluable visual record, helping us understand how Pavia looked before many of its medieval buildings disappeared.",
+    ],
+    didYouKnow: [
+      "Many of the towers you searched for earlier can still be identified in the fresco. Researchers continue to study the painting to compare Renaissance Pavia with the city we see today. It is one of the most detailed historical city portraits in northern Italy.",
+    ],
+    lookCarefully: [
+      "Stand in front of the fresco. First, admire it as a whole. Then begin searching.",
+      "Can you recognise: the Castello Visconteo? the Duomo? the Ponte Coperto? some of the medieval towers?",
+      "You are looking at the same city—but five hundred years younger.",
+    ],
+    observation: [
+      "🔍 Find at least three landmarks you visited during today's adventure.",
+      "👣 Compare the painted city with the one outside the church.",
+      "📷 Take one final photograph with the church—or, if permitted, a respectful photo inside without flash.",
+    ],
+    nextMessage: null,
+  },
+];
+
+const FINAL_MESSAGE = [
+  "Young explorer...",
+  "When you began this journey, perhaps you thought you were searching for statues, churches, castles, and bridges.",
+  "But those were never the real treasure.",
+  "The greatest treasure is learning to see.",
+  "Every city whispers stories to those who slow down enough to notice them.",
+  "A carved stone becomes a message from a medieval sculptor.",
+  "A bridge becomes the memory of generations who refused to let their city be divided.",
+  "A quiet garden becomes a living museum.",
+  "A simple monument reminds us that ordinary people shape history just as surely as kings and inventors.",
+  "Today, you walked through more than two thousand years of Pavia's story.",
+  "Tomorrow, wherever your travels take you, remember this lesson: every city has secrets—but only curious eyes can discover them.",
+  "Carry your curiosity wherever you go. That is the greatest treasure I can give you.",
+  "— Minerva",
+];
+
+const STORAGE_KEY = "pavia-treasure-hunt-standalone-v2";
+const POINTS_PER_STOP = 50;
+
+function PaviaHunt() {
+  const [unlocked, setUnlocked] = useState(1);
+  const [visited, setVisited] = useState({});
+  const [skipped, setSkipped] = useState({});
+  const [activeStep, setActiveStep] = useState(0);
+  const [showCamera, setShowCamera] = useState(false);
+  const [showReveal, setShowReveal] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [hintLevel, setHintLevel] = useState(0);
+  const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const data = JSON.parse(raw);
+        setUnlocked(data.unlocked || 1);
+        setVisited(data.visited || {});
+        setSkipped(data.skipped || {});
+      }
+    } catch (e) {
+      console.warn("Could not load saved progress:", e);
+    }
+    setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ unlocked, visited, skipped }));
+    } catch (e) {
+      console.warn("Could not save progress (localStorage may be full):", e);
+    }
+  }, [unlocked, visited, skipped, loaded]);
+
+  useEffect(() => {
+    setHintLevel(0);
+  }, [activeStep]);
+
+  const total = STOPS.length;
+  const foundCount = Object.keys(visited).length;
+  const skippedCount = Object.keys(skipped).length;
+  const completedCount = foundCount + skippedCount;
+  const points = foundCount * POINTS_PER_STOP;
+  const maxPoints = total * POINTS_PER_STOP;
+  const currentStop = STOPS[activeStep];
+  const allDone = completedCount === total;
+
+  function openStop(index) {
+    if (index >= unlocked) return;
+    setActiveStep(index);
+  }
+
+  function compressImage(file, maxDimension = 700, quality = 0.6) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > height && width > maxDimension) {
+            height = Math.round((height * maxDimension) / width);
+            width = maxDimension;
+          } else if (height > maxDimension) {
+            width = Math.round((width * maxDimension) / height);
+            height = maxDimension;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handlePhotoChosen(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const stop = STOPS[activeStep];
+    try {
+      const compressed = await compressImage(file);
+      setVisited((prev) => ({ ...prev, [stop.id]: compressed }));
+      setSkipped((prev) => {
+        const next = { ...prev };
+        delete next[stop.id];
+        return next;
+      });
+      setUnlocked((prev) => Math.max(prev, activeStep + 2));
+      setShowCamera(false);
+      setToast(`+${POINTS_PER_STOP} pts — ${stop.name} found`);
+      setTimeout(() => setToast(null), 2000);
+      if (activeStep + 1 >= total) {
+        setTimeout(() => setShowReveal(true), 900);
+      } else {
+        setTimeout(() => setActiveStep(activeStep + 1), 600);
+      }
+    } catch (err) {
+      console.error("Photo processing failed:", err);
+      setToast("Couldn't process that photo — try another");
+      setTimeout(() => setToast(null), 2000);
+    } finally {
+      e.target.value = "";
+    }
+  }
+
+  function skipStop() {
+    const stop = STOPS[activeStep];
+    setSkipped((prev) => ({ ...prev, [stop.id]: true }));
+    setUnlocked((prev) => Math.max(prev, activeStep + 2));
+    setToast(`Skipped — ${stop.name}`);
+    setTimeout(() => setToast(null), 1800);
+    if (activeStep + 1 >= total) {
+      setTimeout(() => setShowReveal(true), 700);
+    } else {
+      setTimeout(() => setActiveStep(activeStep + 1), 400);
+    }
+  }
+
+  function resetGame() {
+    setUnlocked(1);
+    setVisited({});
+    setSkipped({});
+    setActiveStep(0);
+    setShowReveal(false);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {}
+  }
+
+  const isCurrentVisited = !!visited[currentStop.id];
+  const isCurrentSkipped = !!skipped[currentStop.id];
+  const isLastStop = activeStep === total - 1;
+
+  return (
+    <div style={styles.app}>
+      <nav style={styles.nav}>
+        <div style={styles.navBrand}>
+          <WaxSeal size={30} />
+          <div>
+            <div style={styles.brandTitle}>PAVIA</div>
+            <div style={styles.brandSub}>TREASURE HUNT</div>
+          </div>
+        </div>
+        <div style={styles.navPoints}>
+          <span style={styles.navPointsLabel}>Your progress</span>
+          <span style={styles.navPointsValue}>{points} pts</span>
+        </div>
+      </nav>
+
+      <main style={styles.main}>
+        <header style={styles.hero}>
+          <div style={styles.heroEyebrow}>WELCOME TO</div>
+          <h1 style={styles.heroTitle}>Il Segreto di Minerva</h1>
+          <p style={styles.heroSub}>
+            An adventure across Pavia where history meets mystery. Solve the
+            riddles, find the landmarks, and uncover the city's secrets.
+          </p>
+          <div style={styles.heroStats}>
+            <div style={styles.heroStat}><Icon.compass size={18} color="#243B2E" /><span>{total} stops</span></div>
+            <div style={styles.heroStat}><Icon.chest size={18} color="#243B2E" /><span>{maxPoints} pts total</span></div>
+            <div style={styles.heroStat}><Icon.people size={18} color="#243B2E" /><span>Family friendly</span></div>
+          </div>
+        </header>
+
+        <div style={styles.trailCard}>
+          <div style={styles.trailHeader}>
+            <span>Your route</span>
+            <span style={styles.trailCount}>
+              {foundCount} / {total} found{skippedCount > 0 ? ` · ${skippedCount} skipped` : ""}
+            </span>
+          </div>
+          <div style={styles.progressTrack}>
+            <div style={{ ...styles.progressFill, width: `${(foundCount / total) * 100}%` }} />
+          </div>
+          <div style={styles.trail}>
+            {STOPS.map((s, i) => {
+              const isDone = !!visited[s.id];
+              const isSkippedStop = !!skipped[s.id];
+              const isUnlockedStop = i < unlocked;
+              const isActive = i === activeStep;
+              return (
+                <button
+                  key={s.id}
+                  onClick={() => openStop(i)}
+                  disabled={!isUnlockedStop}
+                  style={{
+                    ...styles.trailDot,
+                    background: isDone ? "#243B2E" : isSkippedStop ? "#DBCBA3" : isUnlockedStop ? "#FFFFFF" : "#EDE3CC",
+                    borderColor: isActive ? "#8B3A2F" : "#DBCBA3",
+                    opacity: isUnlockedStop ? 1 : 0.6,
+                    cursor: isUnlockedStop ? "pointer" : "default",
+                  }}
+                  title={isUnlockedStop ? (isSkippedStop ? `${s.name} (skipped)` : s.name) : "Locked"}
+                >
+                  {isDone ? (
+                    <Icon.check size={14} color="#FFFFFF" />
+                  ) : isSkippedStop ? (
+                    <span style={{ ...styles.trailNum, color: "#7A6B4E" }}>–</span>
+                  ) : isUnlockedStop ? (
+                    <span style={styles.trailNum}>{i + 1}</span>
+                  ) : (
+                    <Icon.lock size={13} color="#A38A5E" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div style={styles.questCard}>
+          <div style={styles.questCardHeader}>
+            <div style={styles.questCardHeaderLeft}>
+              <Icon.pin size={16} color="#8B3A2F" />
+              <span>Stop {activeStep + 1} of {total} — {currentStop.stopTitle}</span>
+            </div>
+            {isCurrentVisited && (
+              <div style={styles.questCardHeaderRight}>
+                <Icon.check size={14} color="#243B2E" />
+                <span>Found</span>
+              </div>
+            )}
+            {!isCurrentVisited && isCurrentSkipped && (
+              <div style={{ ...styles.questCardHeaderRight, color: "#5B4E38" }}>
+                <span>Skipped</span>
+              </div>
+            )}
+          </div>
+
+          {isCurrentVisited ? (
+            <div style={styles.questBody}>
+              <h2 style={styles.stopName}>{currentStop.name}</h2>
+              <img src={visited[currentStop.id]} alt={`Photo proof at ${currentStop.name}`} style={styles.photoPreview} />
+
+              <div style={styles.sectionBox}>
+                <div style={styles.sectionLabel}><Icon.book size={14} color="#243B2E" /><span>Field notes</span></div>
+                {currentStop.fieldNotes.map((p, i) => <p key={i} style={styles.sectionText}>{p}</p>)}
+              </div>
+
+              <div style={styles.didYouKnowBox}>
+                <div style={styles.didYouKnowLabel}>Did you know?</div>
+                {currentStop.didYouKnow.map((p, i) => <p key={i} style={styles.sectionText}>{p}</p>)}
+              </div>
+
+              <div style={styles.lookBox}>
+                <div style={styles.lookLabel}><Icon.eye size={14} color="#8B3A2F" /><span>Look carefully</span></div>
+                {currentStop.lookCarefully.map((p, i) => <p key={i} style={styles.sectionText}>{p}</p>)}
+              </div>
+
+              <div style={styles.observationBox}>
+                <div style={styles.observationLabel}>
+                  <Icon.star size={14} color="#243B2E" />
+                  <span>{isLastStop ? "Final observation challenge" : "Observation challenge"}</span>
+                </div>
+                <ul style={styles.observationList}>
+                  {currentStop.observation.map((p, i) => <li key={i} style={styles.observationItem}>{p}</li>)}
+                </ul>
+              </div>
+
+              {currentStop.nextMessage && (
+                <div style={styles.minervaQuoteBox}>
+                  <div style={styles.minervaQuoteLabel}>Minerva's next message</div>
+                  <p style={styles.minervaQuoteText}>&ldquo;{currentStop.nextMessage}&rdquo;</p>
+                </div>
+              )}
+
+              {currentStop.nextMessage ? (
+                <button style={styles.primaryBtn} onClick={() => setActiveStep(activeStep + 1)}>Next clue</button>
+              ) : (
+                <div style={styles.doneNote}>You've reached the final stop — every clue uncovered.</div>
+              )}
+            </div>
+          ) : (
+            <div style={styles.questBody}>
+              <div style={styles.minervaQuoteBox}>
+                <div style={styles.minervaQuoteLabel}>Minerva speaks</div>
+                <p style={styles.minervaQuoteText}>&ldquo;{currentStop.minervaSpeaks}&rdquo;</p>
+              </div>
+
+              <div style={styles.riddleLabel}><Icon.search size={14} color="#8B3A2F" /><span>Riddle</span></div>
+              {currentStop.riddle.map((line, i) => (
+                <p key={i} style={styles.riddleText}>{line}</p>
+              ))}
+
+              {hintLevel > 0 && (
+                <div style={styles.hintBox}>
+                  <div style={styles.hintLabel}>Hints</div>
+                  {currentStop.hints.slice(0, hintLevel).map((h, i) => (
+                    <p key={i} style={styles.hintText}>{i + 1}. {h}</p>
+                  ))}
+                </div>
+              )}
+
+              {isCurrentSkipped && (
+                <p style={styles.skippedNote}>
+                  You skipped this stop earlier — you can still come back and
+                  find it for points anytime.
+                </p>
+              )}
+
+              <p style={styles.riddleHint}>Work out where this is, walk there with a grown-up, then take a photo to prove you found it.</p>
+
+              <button style={styles.primaryBtn} onClick={() => setShowCamera(true)}>
+                <Icon.camera size={16} color="#F5EDDD" />
+                <span>I found it — take a photo</span>
+              </button>
+
+              <div style={styles.secondaryRow}>
+                {hintLevel < currentStop.hints.length ? (
+                  <button style={styles.textBtn} onClick={() => setHintLevel(hintLevel + 1)}>
+                    {hintLevel === 0 ? "Request a hint" : "Need another hint?"}
+                  </button>
+                ) : (
+                  <span style={styles.textBtnSpent}>That's all the hints I have — trust your instincts</span>
+                )}
+                <button style={styles.textBtn} onClick={skipStop}>
+                  {isCurrentSkipped ? "Skip again" : "Pass / skip this stop"}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div style={styles.featureStrip}>
+          {[
+            { icon: "search", title: "Find clues", body: "Look around, observe, and solve puzzles." },
+            { icon: "pin", title: "Explore the city", body: "Discover beautiful places and hidden corners." },
+            { icon: "chest", title: "Earn points", body: "Unlock stops and collect proof of every visit." },
+            { icon: "people", title: "Share the fun", body: "Bring the whole family along for the trail." },
+          ].map((f) => (
+            <div key={f.title} style={styles.featureItem}>
+              {Icon[f.icon]({ size: 22, color: "#8B3A2F" })}
+              <div>
+                <div style={styles.featureTitle}>{f.title}</div>
+                <div style={styles.featureBody}>{f.body}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <p style={styles.localNote}>
+          Your progress is saved automatically in this browser, so you can
+          close the tab and come back later on the same device.
+        </p>
+      </main>
+
+      <input ref={fileInputRef} type="file" accept="image/*" capture="environment" style={{ display: "none" }} onChange={handlePhotoChosen} />
+
+      {showCamera && (
+        <div style={styles.modalBackdrop} onClick={() => setShowCamera(false)}>
+          <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
+            <button style={styles.closeBtn} onClick={() => setShowCamera(false)}>✕</button>
+            <h2 style={styles.modalTitle}>Confirm your find</h2>
+            <p style={styles.riddleHint}>
+              Take or upload a photo of you (or the monument) at <strong>{currentStop.name}</strong> to unlock the next clue.
+            </p>
+            <button style={styles.primaryBtn} onClick={() => fileInputRef.current.click()}>
+              <Icon.camera size={16} color="#F5EDDD" />
+              <span>Open camera / choose photo</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {toast && <div style={styles.toast}>{toast}</div>}
+
+      {showReveal && (
+        <div style={styles.modalBackdrop}>
+          <div style={{ ...styles.modal, ...styles.revealModal }}>
+            <WaxSeal size={48} />
+            <h2 style={styles.revealTitle}>The Secret of Minerva</h2>
+            <div style={styles.revealTextWrap}>
+              {FINAL_MESSAGE.map((p, i) => (
+                <p key={i} style={styles.revealText}>{p}</p>
+              ))}
+            </div>
+
+            {skippedCount > 0 && (
+              <p style={styles.skippedSummary}>
+                You skipped {skippedCount} {skippedCount === 1 ? "stop" : "stops"} along the way —
+                you can go back and find {skippedCount === 1 ? "it" : "them"} anytime for extra points.
+              </p>
+            )}
+
+            <div style={styles.certificateBox}>
+              <div style={styles.certificateEyebrow}>Certificate of Completion</div>
+              <p style={styles.certificateBody}>
+                Congratulations! You have completed <em>Il Segreto di Minerva</em> and
+                uncovered the hidden stories of one of Italy's oldest and most
+                fascinating cities.
+              </p>
+              <div style={styles.certificateTitle}>Guardian of Minerva's Secret</div>
+              <p style={styles.certificateBody}>
+                Your reward is not a chest of gold, but something far more
+                valuable: the ability to look at every city with curious eyes,
+                an open mind, and a deeper appreciation for the people, places,
+                and stories that shape it.
+              </p>
+              <p style={styles.certificateSignoff}>Arrivederci... until your next adventure.</p>
+            </div>
+
+            <div style={styles.revealActions}>
+              <button style={styles.primaryBtn} onClick={() => setShowReveal(false)}>
+                {foundCount > 0 ? "Look back at my photos" : "Back to the trail"}
+              </button>
+              <button style={styles.secondaryBtn} onClick={resetGame}>Start a new hunt</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {allDone && !showReveal && (
+        <button style={styles.reopenReveal} onClick={() => setShowReveal(true)}>Read Minerva's message again</button>
+      )}
+    </div>
+  );
+}
+
+const styles = {
+  app: { minHeight: "100vh", background: "#F5EDDD", fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif", color: "#2B2116", paddingBottom: 60 },
+  nav: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 20px", borderBottom: "1px solid #E3D5B0", background: "#F9F2E2", position: "sticky", top: 0, zIndex: 10 },
+  navBrand: { display: "flex", alignItems: "center", gap: 10 },
+  brandTitle: { fontFamily: "Georgia, serif", fontSize: 16, fontWeight: 700, color: "#243B2E", letterSpacing: "0.04em", lineHeight: 1.1 },
+  brandSub: { fontSize: 9.5, fontWeight: 600, color: "#8B3A2F", letterSpacing: "0.12em", lineHeight: 1.1 },
+  navPoints: { display: "flex", flexDirection: "column", alignItems: "flex-end" },
+  navPointsLabel: { fontSize: 10, color: "#8A7756", letterSpacing: "0.04em" },
+  navPointsValue: { fontSize: 14, fontWeight: 700, color: "#243B2E" },
+  main: { maxWidth: 560, margin: "0 auto", padding: "26px 18px 0" },
+  hero: { textAlign: "center", marginBottom: 26 },
+  heroEyebrow: { fontSize: 11, fontWeight: 700, letterSpacing: "0.16em", color: "#8B3A2F", marginBottom: 8 },
+  heroTitle: { fontFamily: "Georgia, serif", fontSize: "clamp(28px, 6vw, 38px)", color: "#243B2E", margin: "0 0 12px", fontWeight: 700 },
+  heroSub: { fontSize: 14.5, color: "#5B4E38", lineHeight: 1.55, maxWidth: 420, margin: "0 auto 18px" },
+  heroStats: { display: "flex", justifyContent: "center", gap: 18, flexWrap: "wrap" },
+  heroStat: { display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 600, color: "#243B2E" },
+  trailCard: { background: "#FFFFFF", border: "1px solid #E3D5B0", borderRadius: 14, padding: "16px 18px", marginBottom: 18 },
+  trailHeader: { display: "flex", justifyContent: "space-between", fontSize: 12.5, fontWeight: 700, color: "#243B2E", marginBottom: 10 },
+  trailCount: { color: "#8B3A2F" },
+  progressTrack: { height: 6, borderRadius: 6, background: "#EDE3CC", overflow: "hidden", marginBottom: 14 },
+  progressFill: { height: "100%", background: "#8B3A2F", transition: "width 0.4s ease" },
+  trail: { display: "flex", flexWrap: "wrap", gap: 7 },
+  trailDot: { width: 30, height: 30, borderRadius: "50%", border: "1.5px solid", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.15s ease" },
+  trailNum: { fontSize: 11.5, fontWeight: 700, color: "#5B4E38" },
+  questCard: { background: "#FFFFFF", border: "1px solid #E3D5B0", borderRadius: 16, overflow: "hidden", marginBottom: 22, boxShadow: "0 4px 16px rgba(43,33,22,0.06)" },
+  questCardHeader: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 18px", background: "#243B2E", color: "#F5EDDD", fontSize: 12, fontWeight: 600, gap: 10 },
+  questCardHeaderLeft: { display: "flex", alignItems: "center", gap: 6, minWidth: 0 },
+  questCardHeaderRight: { display: "flex", alignItems: "center", gap: 5, background: "#F5EDDD", color: "#243B2E", padding: "3px 9px", borderRadius: 999, fontSize: 11.5, flexShrink: 0 },
+  questBody: { padding: "22px 20px 24px" },
+  stopName: { fontFamily: "Georgia, serif", fontSize: 21, color: "#243B2E", margin: "0 0 14px", textAlign: "center" },
+  minervaQuoteBox: { background: "#EDE3CC", borderRadius: 10, padding: "14px 16px", marginBottom: 18, textAlign: "left", borderLeft: "3px solid #243B2E" },
+  minervaQuoteLabel: { fontSize: 10.5, fontWeight: 700, letterSpacing: "0.08em", color: "#243B2E", textTransform: "uppercase", marginBottom: 6 },
+  minervaQuoteText: { fontSize: 14, color: "#3B2E1E", lineHeight: 1.55, margin: 0, fontStyle: "italic" },
+  riddleLabel: { display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", color: "#8B3A2F", textTransform: "uppercase", marginBottom: 10 },
+  riddleText: { fontSize: 16, color: "#2B2116", lineHeight: 1.55, margin: "0 0 8px", fontFamily: "Georgia, serif", fontStyle: "italic" },
+  riddleHint: { fontSize: 13, color: "#7A6B4E", lineHeight: 1.5, margin: "14px 0 18px" },
+  hintBox: { background: "#EDE3CC", borderRadius: 10, padding: "12px 14px", margin: "14px 0 0", textAlign: "left", borderLeft: "3px solid #8B3A2F" },
+  hintLabel: { fontSize: 10.5, fontWeight: 700, letterSpacing: "0.08em", color: "#8B3A2F", textTransform: "uppercase", marginBottom: 6 },
+  hintText: { fontSize: 13.5, color: "#3B2E1E", lineHeight: 1.5, margin: "0 0 4px", fontStyle: "italic" },
+  skippedNote: { fontSize: 12.5, color: "#8A7756", lineHeight: 1.5, margin: "14px 0 0", fontStyle: "italic" },
+  secondaryRow: { display: "flex", justifyContent: "center", gap: 20, marginTop: 14, flexWrap: "wrap" },
+  textBtn: { background: "none", border: "none", padding: 0, fontSize: 12.5, fontWeight: 600, color: "#5B4E38", textDecoration: "underline", cursor: "pointer" },
+  textBtnSpent: { fontSize: 12, color: "#A38A6B", fontStyle: "italic" },
+  photoPreview: { width: "100%", maxHeight: 220, objectFit: "cover", borderRadius: 10, marginBottom: 16, border: "1px solid #E3D5B0" },
+  sectionBox: { background: "#F5EDDD", borderRadius: 10, padding: "14px 16px", marginBottom: 14, textAlign: "left" },
+  sectionLabel: { display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "#243B2E", marginBottom: 8, textTransform: "uppercase" },
+  sectionText: { fontSize: 13.5, color: "#3B2E1E", lineHeight: 1.55, margin: "0 0 8px" },
+  didYouKnowBox: { background: "#EAF0EB", borderRadius: 10, padding: "14px 16px", marginBottom: 14, textAlign: "left", borderLeft: "3px solid #7A9E7E" },
+  didYouKnowLabel: { fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "#4E6B52", marginBottom: 8, textTransform: "uppercase" },
+  lookBox: { background: "#F5EDDD", borderRadius: 10, padding: "14px 16px", marginBottom: 14, textAlign: "left" },
+  lookLabel: { display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "#8B3A2F", marginBottom: 8, textTransform: "uppercase" },
+  observationBox: { background: "#EDE3CC", borderRadius: 10, padding: "14px 16px", marginBottom: 18, textAlign: "left" },
+  observationLabel: { display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "#243B2E", marginBottom: 8, textTransform: "uppercase" },
+  observationList: { margin: 0, paddingLeft: 18 },
+  observationItem: { fontSize: 13.5, color: "#3B2E1E", lineHeight: 1.6, marginBottom: 4 },
+  primaryBtn: { width: "100%", padding: "13px 0", borderRadius: 8, border: "none", background: "#243B2E", color: "#F5EDDD", fontSize: 14.5, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 },
+  secondaryBtn: { padding: "13px 0", borderRadius: 8, border: "1.5px solid #DBCBA3", background: "transparent", color: "#5B4E38", fontSize: 13.5, fontWeight: 600, cursor: "pointer" },
+  doneNote: { fontSize: 13.5, fontWeight: 600, color: "#243B2E", textAlign: "center" },
+  featureStrip: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16, padding: "20px 0 4px", borderTop: "1px solid #E3D5B0" },
+  featureItem: { display: "flex", gap: 10, alignItems: "flex-start" },
+  featureTitle: { fontSize: 13, fontWeight: 700, color: "#243B2E", marginBottom: 3 },
+  featureBody: { fontSize: 12, color: "#7A6B4E", lineHeight: 1.4 },
+  localNote: { fontSize: 11.5, color: "#A38A6B", textAlign: "center", marginTop: 18, lineHeight: 1.5 },
+  modalBackdrop: { position: "fixed", inset: 0, background: "rgba(36,59,46,0.55)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 50 },
+  modal: { background: "#FFFFFF", borderTop: "4px solid #243B2E", borderRadius: "18px 18px 0 0", padding: "26px 22px 30px", width: "100%", maxWidth: 480, maxHeight: "85vh", overflowY: "auto", position: "relative", textAlign: "center" },
+  closeBtn: { position: "absolute", top: 14, right: 16, background: "none", border: "none", fontSize: 18, color: "#A38A6B", cursor: "pointer", padding: 4 },
+  modalTitle: { fontFamily: "Georgia, serif", fontSize: 20, margin: "6px 0 12px", color: "#243B2E" },
+  toast: { position: "fixed", bottom: 24, left: "50%", transform: "translateX(-50%)", background: "#243B2E", color: "#F5EDDD", padding: "10px 20px", borderRadius: 999, fontSize: 13.5, fontWeight: 700, zIndex: 60, boxShadow: "0 8px 20px rgba(0,0,0,0.3)" },
+  revealModal: { borderRadius: 18, alignSelf: "center", margin: "auto 16px" },
+  revealTitle: { fontFamily: "Georgia, serif", fontSize: 22, color: "#243B2E", margin: "14px 0 12px" },
+  revealTextWrap: { textAlign: "left", marginBottom: 8 },
+  revealText: { fontSize: 13.5, lineHeight: 1.6, color: "#3B2E1E", fontStyle: "italic", margin: "0 0 10px" },
+  skippedSummary: { fontSize: 12.5, color: "#8A7756", lineHeight: 1.5, margin: "4px 0 18px", textAlign: "left" },
+  certificateBox: { background: "#F5EDDD", border: "1.5px solid #C9A227", borderRadius: 12, padding: "20px 18px", margin: "0 0 22px", textAlign: "center" },
+  certificateEyebrow: { fontSize: 10.5, fontWeight: 700, letterSpacing: "0.12em", color: "#8B3A2F", textTransform: "uppercase", marginBottom: 10 },
+  certificateTitle: { fontFamily: "Georgia, serif", fontSize: 18, color: "#243B2E", fontWeight: 700, margin: "10px 0" },
+  certificateBody: { fontSize: 13, color: "#3B2E1E", lineHeight: 1.55, margin: "0 0 10px" },
+  certificateSignoff: { fontSize: 13, color: "#8B3A2F", fontStyle: "italic", margin: "10px 0 0" },
+  revealActions: { display: "flex", flexDirection: "column", gap: 10 },
+  reopenReveal: { display: "block", margin: "20px auto 0", background: "#FFFFFF", border: "1.5px solid #8B3A2F", borderRadius: 999, padding: "10px 20px", fontSize: 13, fontWeight: 700, color: "#8B3A2F", cursor: "pointer" },
+};
+
+ReactDOM.createRoot(document.getElementById("pavia-hunt-root")).render(<PaviaHunt />);
+</script>
+
+</body>
+</html>
